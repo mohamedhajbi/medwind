@@ -1,2 +1,2 @@
 # medwind
-Animated wind forecast map of the Mediterranean, built with FastAPI, MapLibre and deck.gl
+Animated wind forecast map of the Mediterranean, built with Rust, MapLibre and deck.gl
