@@ -1,0 +1,9 @@
+//! Downloads wind forecasts from NOAA. Used by the `ingest` command, never by the web server.
+
+pub mod download;
+pub mod index;
+
+use std::error::Error;
+
+/// Any error can be returned with `?`, like letting a Python exception go up.
+pub type Result<T> = std::result::Result<T, Box<dyn Error + Send + Sync>>;

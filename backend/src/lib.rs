@@ -1,5 +1,6 @@
 //! The MedWind application, shared by the server and the tests.
 
+pub mod ingest;
 mod repository;
 mod router;
 mod service;
