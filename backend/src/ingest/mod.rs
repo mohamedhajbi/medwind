@@ -3,6 +3,7 @@
 pub mod crop;
 pub mod decode;
 pub mod download;
+pub mod encode;
 pub mod index;
 
 use std::error::Error;
