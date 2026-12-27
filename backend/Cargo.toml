@@ -1,0 +1,20 @@
+[package]
+name = "medwind-backend"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[lints.clippy]
+unwrap_used = "deny"
+
+[dependencies]
+axum = "0.8.9"
+serde = { version = "1.0.230", features = ["derive"] }
+tokio = { version = "1.55.0", features = ["macros", "net", "rt-multi-thread"] }
+tracing = "0.1.45"
+tracing-subscriber = "0.3.24"
+
+[dev-dependencies]
+serde_json = "1.0.157"
+tower = { version = "0.5.3", features = ["util"] }
