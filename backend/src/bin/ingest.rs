@@ -1,10 +1,13 @@
-//! Downloads the 10 m wind for one forecast hour: `cargo run --bin ingest -- 24`
+//! Downloads the 10 m wind for one forecast hour and crops it to the Mediterranean:
+//! `cargo run --bin ingest -- 24`
 
 use std::path::{Path, PathBuf};
 use std::{env, fs};
 
 use chrono::Utc;
 use medwind_backend::ingest::Result;
+use medwind_backend::ingest::crop::{MEDITERRANEAN, crop};
+use medwind_backend::ingest::decode::decode_world;
 use medwind_backend::ingest::download::{NOAA_URL, NoaaClient};
 use medwind_backend::ingest::index::find_wind_field;
 
@@ -31,6 +34,21 @@ async fn main() -> Result<()> {
     fs::create_dir_all(&folder)?;
     save(&folder.join(format!("f{forecast_hour:03}_u.grib2")), &u)?;
     save(&folder.join(format!("f{forecast_hour:03}_v.grib2")), &v)?;
+
+    let u = crop(&decode_world(&u)?, &MEDITERRANEAN)?;
+    let v = crop(&decode_world(&v)?, &MEDITERRANEAN)?;
+    let strongest = u
+        .values
+        .iter()
+        .zip(&v.values)
+        .map(|(u, v)| u.hypot(*v))
+        .fold(0.0, f32::max);
+    tracing::info!(
+        width = u.width,
+        height = u.height,
+        strongest_wind = strongest,
+        "cropped to the Mediterranean, speeds in m/s"
+    );
     Ok(())
 }
 

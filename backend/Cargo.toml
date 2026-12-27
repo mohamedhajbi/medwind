@@ -12,6 +12,7 @@ unwrap_used = "deny"
 [dependencies]
 axum = "0.8.9"
 chrono = { version = "0.4.46", default-features = false, features = ["now"] }
+grib = { version = "=0.21.2", default-features = false }
 reqwest = "0.13.5"
 serde = { version = "1.0.230", features = ["derive"] }
 tokio = { version = "1.55.0", features = ["macros", "net", "rt-multi-thread"] }
