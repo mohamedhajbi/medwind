@@ -1,0 +1,32 @@
+# Rust
+target/
+*.pdb
+
+# Node
+node_modules/
+dist/
+*.local
+*.tsbuildinfo
+npm-debug.log*
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Weather data
+data/
+*.grib2
+*.grb2
+*.idx
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Claude Code (local only)
+CLAUDE.md
+CLAUDE.local.md
+.claude/
