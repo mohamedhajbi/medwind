@@ -1,10 +1,12 @@
-use axum::Router;
-use axum::extract::{Path, State};
+use axum::extract::rejection::QueryRejection;
+use axum::extract::{Path, Query, State};
 use axum::http::header::{CACHE_CONTROL, CONTENT_TYPE};
 use axum::response::IntoResponse;
 use axum::routing::get;
+use axum::{Json, Router};
+use serde::Deserialize;
 
-use super::error::ApiError;
+use super::error::{ApiError, NO_FORECAST};
 use crate::service::wind::WindService;
 
 const JSON: &str = "application/json";
@@ -19,6 +21,7 @@ pub fn routes(service: WindService) -> Router {
         .route("/runs/latest", get(latest_run))
         // axum cannot read "{hour}.png" from a URL, so the file name is split below.
         .route("/wind/{run}/{file}", get(wind_file))
+        .route("/wind/point", get(wind_point))
         .with_state(service)
 }
 
@@ -26,7 +29,7 @@ async fn latest_run(State(service): State<WindService>) -> Result<impl IntoRespo
     let json = service
         .latest_run()
         .await?
-        .ok_or(ApiError::NotFound("no forecast yet, run the ingest first"))?;
+        .ok_or(ApiError::NotFound(NO_FORECAST))?;
     Ok(([(CONTENT_TYPE, JSON), (CACHE_CONTROL, ALWAYS_CHECK)], json))
 }
 
@@ -50,4 +53,22 @@ async fn wind_file(
         [(CONTENT_TYPE, content_type), (CACHE_CONTROL, ONE_HOUR)],
         bytes,
     ))
+}
+
+#[derive(Deserialize)]
+struct PointQuery {
+    lat: f64,
+    lon: f64,
+    hour: u32,
+}
+
+/// Answers `/wind/point?lat=36.8&lon=10.2&hour=24`.
+async fn wind_point(
+    State(service): State<WindService>,
+    query: Result<Query<PointQuery>, QueryRejection>,
+) -> Result<impl IntoResponse, ApiError> {
+    // Without this, axum answers a bad query with plain text instead of our JSON.
+    let Query(place) = query.map_err(|error| ApiError::BadRequest(error.body_text()))?;
+    let wind = service.point(place.lat, place.lon, place.hour).await?;
+    Ok(([(CACHE_CONTROL, ALWAYS_CHECK)], Json(wind)))
 }

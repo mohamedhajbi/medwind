@@ -4,26 +4,17 @@ use std::fs;
 use std::path::Path;
 
 use chrono::{DateTime, SecondsFormat, Utc};
-use serde::Serialize;
 
 use super::Result;
 use super::crop::{MEDITERRANEAN, crop};
 use super::decode::decode_world;
 use super::download::{Forecast, NoaaClient};
-use super::encode::{Metadata, Range, to_png};
 use super::index::find_wind_field;
-use crate::data_files;
+use crate::data_files::{self, LatestRun};
+use crate::wind_image::{Metadata, Range, to_png};
 
 const LAST_HOUR: u32 = 48;
 const HOURS_BETWEEN_FORECASTS: usize = 3;
-
-/// Content of `latest.json`: the newest run whose files are all ready.
-#[derive(Serialize)]
-struct LatestRun<'a> {
-    run: String,
-    run_time: String,
-    forecast_hours: &'a [u32],
-}
 
 /// 0, 3, 6 ... 48
 pub fn forecast_hours() -> Vec<u32> {
@@ -54,7 +45,7 @@ pub async fn ingest_run(
     let latest = LatestRun {
         run: run_name(run),
         run_time: run.to_rfc3339_opts(SecondsFormat::Secs, true),
-        forecast_hours: hours,
+        forecast_hours: hours.to_vec(),
     };
     save(
         &data_files::latest_run(data_dir),

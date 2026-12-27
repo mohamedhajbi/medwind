@@ -2,6 +2,16 @@
 
 use std::path::{Path, PathBuf};
 
+use serde::{Deserialize, Serialize};
+
+/// Content of `latest.json`: the newest run whose files are all ready.
+#[derive(Serialize, Deserialize)]
+pub struct LatestRun {
+    pub run: String,
+    pub run_time: String,
+    pub forecast_hours: Vec<u32>,
+}
+
 pub fn latest_run(data_dir: &Path) -> PathBuf {
     data_dir.join("wind").join("latest.json")
 }

@@ -3,6 +3,8 @@
 // Each test file is its own program, and not all of them use every helper.
 #![allow(dead_code)]
 
+pub mod fake_noaa;
+
 use std::fs;
 use std::path::{Path, PathBuf};
 

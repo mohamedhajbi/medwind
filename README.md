@@ -40,6 +40,9 @@ docker compose up --build
 | `GET /runs/latest` | The latest complete run and its forecast hours |
 | `GET /wind/{run}/{hour}.png` | Wind image: U in red, V in green |
 | `GET /wind/{run}/{hour}.json` | Its times, area, size, and minimum and maximum |
+| `GET /wind/point?lat=&lon=&hour=` | Wind speed and direction at one place, from the latest run |
+
+The direction is where the wind comes from, in degrees: 0 is north, 90 is east.
 
 To turn a colour level (0 to 255) back into m/s: `min + level / 255 * (max - min)`.
 
