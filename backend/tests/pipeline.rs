@@ -3,13 +3,13 @@
 mod common;
 
 use std::fs;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 
 use axum::Router;
 use axum::http::header::RANGE;
 use axum::http::{HeaderMap, StatusCode, Uri};
 use chrono::{DateTime, Utc};
-use common::start_server;
+use common::{empty_folder, start_server};
 use medwind_backend::ingest::pipeline::ingest_run;
 use serde_json::{Value, json};
 
@@ -115,15 +115,6 @@ fn fake_noaa(published_hours: &'static [u32]) -> Router {
         let file = [u, v].concat();
         (StatusCode::PARTIAL_CONTENT, file[start..=end].to_vec())
     })
-}
-
-/// An empty folder inside target/, one per test.
-fn empty_folder(name: &str) -> PathBuf {
-    let folder = Path::new(env!("CARGO_TARGET_TMPDIR")).join(name);
-    if folder.exists() {
-        fs::remove_dir_all(&folder).unwrap();
-    }
-    folder
 }
 
 fn read_json(path: PathBuf) -> Value {

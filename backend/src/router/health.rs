@@ -1,12 +1,10 @@
-//! URLs and JSON responses. The only layer that knows about HTTP.
-
 use axum::extract::State;
 use axum::routing::get;
 use axum::{Json, Router};
 
-use crate::service::{Health, HealthService};
+use crate::service::health::{Health, HealthService};
 
-pub fn create_router(service: HealthService) -> Router {
+pub fn routes(service: HealthService) -> Router {
     Router::new()
         .route("/health", get(health))
         .with_state(service)

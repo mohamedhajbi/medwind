@@ -1,5 +1,3 @@
-//! Reads data. Knows nothing about HTTP.
-
 #[derive(Clone)]
 pub struct HealthRepository;
 

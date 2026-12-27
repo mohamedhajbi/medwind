@@ -1,3 +1,5 @@
+use std::path::PathBuf;
+
 use axum::body::{Body, to_bytes};
 use axum::http::{Request, StatusCode};
 use serde_json::{Value, json};
@@ -10,7 +12,7 @@ async fn health_returns_ok_and_version() {
         .body(Body::empty())
         .unwrap();
 
-    let response = medwind_backend::create_app()
+    let response = medwind_backend::create_app(PathBuf::from("unused"))
         .oneshot(request)
         .await
         .unwrap();

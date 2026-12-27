@@ -1,8 +1,6 @@
-//! Business logic. Uses the repository and knows nothing about HTTP.
-
 use serde::Serialize;
 
-use crate::repository::HealthRepository;
+use crate::repository::health::HealthRepository;
 
 #[derive(Serialize)]
 pub struct Health {

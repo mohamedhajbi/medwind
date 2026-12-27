@@ -1,18 +1,26 @@
-//! The MedWind application, shared by the server and the tests.
+//! The MedWind application, shared by the server, the ingest command and the tests.
 
+mod data_files;
 pub mod ingest;
 mod repository;
 mod router;
 mod service;
 
+use std::path::PathBuf;
+
 use axum::Router;
 
-use crate::repository::HealthRepository;
-use crate::service::HealthService;
+use crate::repository::health::HealthRepository;
+use crate::repository::wind::WindRepository;
+use crate::service::health::HealthService;
+use crate::service::wind::WindService;
 
 /// Connects the layers and returns the app, ready to be served.
-pub fn create_app() -> Router {
-    let repository = HealthRepository;
-    let service = HealthService::new(repository);
-    router::create_router(service)
+pub fn create_app(data_dir: PathBuf) -> Router {
+    let health = HealthService::new(HealthRepository);
+    let wind = WindService::new(WindRepository::new(data_dir));
+
+    Router::new()
+        .merge(router::health::routes(health))
+        .merge(router::wind::routes(wind))
 }

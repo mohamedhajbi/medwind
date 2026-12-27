@@ -12,6 +12,7 @@ use super::decode::decode_world;
 use super::download::{Forecast, NoaaClient};
 use super::encode::{Metadata, Range, to_png};
 use super::index::find_wind_field;
+use crate::data_files;
 
 const LAST_HOUR: u32 = 48;
 const HOURS_BETWEEN_FORECASTS: usize = 3;
@@ -55,8 +56,10 @@ pub async fn ingest_run(
         run_time: run.to_rfc3339_opts(SecondsFormat::Secs, true),
         forecast_hours: hours,
     };
-    let path = data_dir.join("wind").join("latest.json");
-    save(&path, &serde_json::to_vec_pretty(&latest)?)?;
+    save(
+        &data_files::latest_run(data_dir),
+        &serde_json::to_vec_pretty(&latest)?,
+    )?;
     tracing::info!(run = latest.run, "run complete, now the latest");
     Ok(())
 }
@@ -86,14 +89,11 @@ async fn prepare_hour(client: &NoaaClient, forecast: &Forecast, data_dir: &Path)
     let metadata = Metadata::new(forecast.run, forecast.hour, &u, &MEDITERRANEAN, range);
 
     // The JSON is saved last, so when it exists, the image is ready too.
-    let folder = data_dir.join("wind").join(run_name(forecast.run));
-    let name = format!("f{:03}", forecast.hour);
-    save(&folder.join(format!("{name}.png")), &image)?;
-    save(
-        &folder.join(format!("{name}.json")),
-        &serde_json::to_vec_pretty(&metadata)?,
-    )?;
-    tracing::info!(hour = forecast.hour, folder = %folder.display(), "saved");
+    let run = run_name(forecast.run);
+    let path = |extension| data_files::wind_file(data_dir, &run, forecast.hour, extension);
+    save(&path("png"), &image)?;
+    save(&path("json"), &serde_json::to_vec_pretty(&metadata)?)?;
+    tracing::info!(run, hour = forecast.hour, "saved");
     Ok(())
 }
 

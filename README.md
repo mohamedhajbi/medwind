@@ -4,7 +4,7 @@
 
 An animated wind forecast map of the Mediterranean, using open data from NOAA.
 
-**Status:** early development. The project setup is done; the map and wind data are not there yet.
+**Status:** early development. The backend prepares and serves the wind forecast; the map is not there yet.
 
 ## Stack
 
@@ -13,14 +13,35 @@ An animated wind forecast map of the Mediterranean, using open data from NOAA.
 
 ## Run it
 
-With [Docker](https://docs.docker.com/get-docker/):
+You need [Rust](https://rustup.rs) and [Docker](https://docs.docker.com/get-docker/).
+
+First, download the newest forecast, about 32 MB from NOAA. Run this again whenever you want a newer one.
+
+```sh
+cd backend
+cargo run --bin ingest
+cd ..
+```
+
+Then start the app:
 
 ```sh
 docker compose up --build
 ```
 
 - Frontend: http://localhost:5173
-- Backend health check: http://localhost:3000/health
+- Backend: http://localhost:3000
+
+## API
+
+| Endpoint | Returns |
+|---|---|
+| `GET /health` | Status and version |
+| `GET /runs/latest` | The latest complete run and its forecast hours |
+| `GET /wind/{run}/{hour}.png` | Wind image: U in red, V in green |
+| `GET /wind/{run}/{hour}.json` | Its times, area, size, and minimum and maximum |
+
+To turn a colour level (0 to 255) back into m/s: `min + level / 255 * (max - min)`.
 
 ## Develop
 
@@ -53,7 +74,7 @@ npm run build
 
 ## Data
 
-The wind data will come from the [Global Forecast System (GFS)](https://registry.opendata.aws/noaa-gfs-bdp-pds/), produced by NOAA, the US National Oceanic and Atmospheric Administration. NOAA does not endorse this project.
+The wind data comes from the [Global Forecast System (GFS)](https://registry.opendata.aws/noaa-gfs-bdp-pds/), produced by NOAA, the US National Oceanic and Atmospheric Administration. NOAA does not endorse this project.
 
 ## License
 

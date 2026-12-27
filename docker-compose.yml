@@ -4,6 +4,11 @@ services:
     init: true
     ports:
       - "3000:3000"
+    environment:
+      DATA_DIR: /data
+    # The server only reads the wind files. The ingest command writes them.
+    volumes:
+      - ./backend/data:/data:ro
 
   frontend:
     build: ./frontend
