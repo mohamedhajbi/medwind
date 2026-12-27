@@ -5,6 +5,7 @@ pub mod decode;
 pub mod download;
 pub mod encode;
 pub mod index;
+pub mod pipeline;
 
 use std::error::Error;
 

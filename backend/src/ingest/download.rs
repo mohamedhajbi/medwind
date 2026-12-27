@@ -18,6 +18,7 @@ const RUNS_TO_TRY: i64 = 8;
 #[derive(Debug)]
 pub struct Forecast {
     pub run: DateTime<Utc>,
+    pub hour: u32,
     pub path: String,
     pub index: String,
 }
@@ -41,11 +42,10 @@ impl NoaaClient {
     }
 
     /// Finds the newest run that has this forecast hour, going back two days at most.
-    pub async fn find_latest(&self, now: DateTime<Utc>, forecast_hour: u32) -> Result<Forecast> {
+    pub async fn find_latest(&self, now: DateTime<Utc>, hour: u32) -> Result<Forecast> {
         for run in recent_runs(now)? {
-            let path = file_path(run, forecast_hour);
-            if let Some(index) = self.fetch_index(&path).await? {
-                return Ok(Forecast { run, path, index });
+            if let Some(forecast) = self.fetch_forecast(run, hour).await? {
+                return Ok(forecast);
             }
             tracing::info!(%run, "run not available yet, trying the one before");
         }
@@ -53,14 +53,20 @@ impl NoaaClient {
     }
 
     /// Returns `None` if the file is not published yet.
-    async fn fetch_index(&self, path: &str) -> Result<Option<String>> {
+    pub async fn fetch_forecast(&self, run: DateTime<Utc>, hour: u32) -> Result<Option<Forecast>> {
+        let path = file_path(run, hour);
         let url = format!("{}/{path}.idx", self.base_url);
         let response = self.http.get(url).send().await?;
         if response.status() == StatusCode::NOT_FOUND {
             return Ok(None);
         }
-        let text = response.error_for_status()?.text().await?;
-        Ok(Some(text))
+        let index = response.error_for_status()?.text().await?;
+        Ok(Some(Forecast {
+            run,
+            hour,
+            path,
+            index,
+        }))
     }
 
     /// Downloads one field and checks that it is a complete GRIB message.

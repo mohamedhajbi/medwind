@@ -1,19 +1,13 @@
 //! Tests the download code against a small local server, never against NOAA.
 
+mod common;
+
 use axum::Router;
 use axum::http::StatusCode;
 use axum::routing::get;
 use chrono::{DateTime, Utc};
-use medwind_backend::ingest::download::NoaaClient;
+use common::start_server;
 use medwind_backend::ingest::index::ByteRange;
-use tokio::net::TcpListener;
-
-async fn start_server(app: Router) -> NoaaClient {
-    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
-    let url = format!("http://{}", listener.local_addr().unwrap());
-    tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
-    NoaaClient::new(&url).unwrap()
-}
 
 /// Asks for 12 bytes from a server that always gives this answer.
 async fn fetch_12_bytes(status: StatusCode, body: &'static str) -> Result<Vec<u8>, String> {
