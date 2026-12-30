@@ -3,10 +3,26 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="/favicon.svg" />
     <title>MedWind</title>
   </head>
   <body>
-    <h1>MedWind</h1>
+    <div id="map"></div>
+    <section id="panel">
+      <h1>MedWind</h1>
+      <p id="forecast">Loading the forecast…</p>
+      <p id="run"></p>
+      <div id="legend">
+        <div id="legend-colors"></div>
+        <div id="legend-numbers"><span>0</span><span>10</span><span>20+ m/s</span></div>
+      </div>
+      <p id="note"></p>
+    </section>
+    <div id="timeline" hidden>
+      <button id="play" type="button" aria-label="Play"></button>
+      <input id="slider" type="range" min="0" max="0" value="0" aria-label="Forecast time" />
+      <span id="slider-time"></span>
+    </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

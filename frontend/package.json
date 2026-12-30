@@ -15,5 +15,15 @@
   "devDependencies": {
     "typescript": "^7.1.2",
     "vite": "^8.4.6"
+  },
+  "dependencies": {
+    "@deck.gl/core": "9.4.3",
+    "@deck.gl/layers": "9.4.3",
+    "@deck.gl/maplibre": "9.4.3",
+    "@luma.gl/core": "9.4.3",
+    "@luma.gl/engine": "9.4.3",
+    "@luma.gl/shadertools": "9.4.3",
+    "maplibre-gl": "^6.23.1",
+    "maplibre-gl-wind": "0.2.4"
   }
 }

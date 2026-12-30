@@ -12,5 +12,8 @@ services:
 
   frontend:
     build: ./frontend
+    # nginx sends /api to the backend, so the backend has to exist first.
+    depends_on:
+      - backend
     ports:
       - "5173:8080"

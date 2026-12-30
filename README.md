@@ -4,12 +4,12 @@
 
 An animated wind forecast map of the Mediterranean, using open data from NOAA.
 
-**Status:** early development. The backend prepares and serves the wind forecast; the map is not there yet.
+**Status:** early development. The map shows the moving wind over the next 48 hours with a time slider, and a click gives the wind at any place.
 
 ## Stack
 
 - **Backend:** Rust, axum, tokio
-- **Frontend:** TypeScript, Vite; MapLibre and deck.gl are planned for the map
+- **Frontend:** TypeScript, Vite; MapLibre for the map, deck.gl and [maplibre-gl-wind](https://github.com/geoql/maplibre-gl-wind) for the moving wind
 
 ## Run it
 
@@ -30,7 +30,7 @@ docker compose up --build
 ```
 
 - Frontend: http://localhost:5173
-- Backend: http://localhost:3000
+- Backend: http://localhost:3000 (the frontend also reaches it at `/api`)
 
 ## API
 
@@ -78,6 +78,8 @@ npm run build
 ## Data
 
 The wind data comes from the [Global Forecast System (GFS)](https://registry.opendata.aws/noaa-gfs-bdp-pds/), produced by NOAA, the US National Oceanic and Atmospheric Administration. NOAA does not endorse this project.
+
+The background map is from [OpenFreeMap](https://openfreemap.org), © [OpenMapTiles](https://www.openmaptiles.org/), with data from [OpenStreetMap](https://www.openstreetmap.org/copyright).
 
 ## License
 
